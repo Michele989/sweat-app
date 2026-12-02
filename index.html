@@ -4,9 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sweat</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // Carichiamo i caratteri da Google Fonts solo se l'Utente non ha rifiutato
+  // i cookie/richieste non essenziali dal banner (vedi cookie.html). Al primo
+  // accesso, prima di una scelta, li carichiamo comunque per mostrare la grafica.
+  (function(){
+    var consent = null;
+    try { consent = localStorage.getItem("sweatCookieConsent"); } catch(e){}
+    if(consent !== "rejected"){
+      ["https://fonts.googleapis.com","https://fonts.gstatic.com"].forEach(function(href, i){
+        var l = document.createElement("link");
+        l.rel = "preconnect"; l.href = href;
+        if(i === 1) l.crossOrigin = "";
+        document.head.appendChild(l);
+      });
+      var fontLink = document.createElement("link");
+      fontLink.rel = "stylesheet";
+      fontLink.href = "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap";
+      document.head.appendChild(fontLink);
+    }
+  })();
+</script>
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A0B08">
@@ -67,6 +85,12 @@
           </div>
           <div class="field-row" id="authBizNote" style="display:none;">
             <div class="warn-box show" style="color:#D8DEDA; background:rgba(87,225,59,0.08); border-color:rgba(87,225,59,0.3);">Account attività: visibile nel Marketplace. Sweat trattiene una commissione del 3% sui guadagni generati tramite l'app.</div>
+          </div>
+
+          <div class="field-row" id="authGymRow" style="display:none;">
+            <span class="field-label">Codice palestra (opzionale)</span>
+            <input type="text" id="authGymCode" placeholder="Es. GREENGYM" autocapitalize="characters" autocomplete="off" oninput="onGymCodeInput()">
+            <div class="gym-auth-status" id="authGymStatus"></div>
           </div>
 
           <div style="text-align:right; margin-bottom:4px;" id="forgotRow">
@@ -166,6 +190,7 @@
       <div class="ptr-indicator" id="ptrIndicator">Aggiornamento...</div>
       <div class="stories-row" id="storiesRow"></div>
       <input type="file" id="feedSwipeCameraInput" accept="image/*,video/*" style="display:none;" onchange="uploadStoryPhoto(this)">
+      <div id="feedGymCard"></div>
       <div id="feedSponsorBanner"></div>
 
       <div id="dynamicPosts"></div>
@@ -600,6 +625,11 @@
         <button class="profile-btn" style="flex:1;" onclick="go('dieta')">🍽️ Alimentazione</button>
       </div>
 
+      <div style="display:flex; gap:10px; margin:0 20px 18px;">
+        <button class="profile-btn" id="gymProfileBtn" style="flex:1;" onclick="go('palestra')">🏷️ Ho un codice palestra</button>
+        <button class="profile-btn" id="gymDashBtn" style="flex:1; display:none;" onclick="go('gymdash')">📊 Dashboard palestra</button>
+      </div>
+
       <div class="challenge-card">
         <div class="top-row"><b>Sfida della settimana</b><span id="challengeProgress">0/50 km</span></div>
         <div class="bar-bg"><div class="bar-fill" id="challengeBar" style="width:0%;"></div></div>
@@ -886,6 +916,16 @@
       <div id="otherBizInfo"></div>
     </section>
 
+    <!-- ================= LA MIA PALESTRA (tessera + QR + premio) ================= -->
+    <section class="screen" id="screen-palestra">
+      <div id="gymScreenBody"></div>
+    </section>
+
+    <!-- ================= DASHBOARD PALESTRA (gestori) ================= -->
+    <section class="screen" id="screen-gymdash">
+      <div id="gymDashBody"></div>
+    </section>
+
     <!-- ================= PANNELLO ADMIN ================= -->
     <section class="screen" id="screen-admin">
       <div class="stat-row">
@@ -906,6 +946,17 @@
 
       <div class="section-label">Segnalazioni</div>
       <div id="adminReportsList"><div class="live-row"><div class="txt">Nessuna segnalazione</div></div></div>
+
+      <div class="section-label">Palestre e premi</div>
+      <div class="search-wrap" style="padding-top:0;">
+        <div class="filter-card">
+          <span class="field-label">Nuova palestra partner</span>
+          <div class="field-row"><input type="text" id="newGymName" placeholder="Nome (es. Greengym)"></div>
+          <div class="field-row"><input type="text" id="newGymCode" placeholder="Codice di registrazione (es. GREENGYM)" autocapitalize="characters"></div>
+          <button class="primary-btn" style="padding:12px;" onclick="adminCreateGym()">Crea palestra</button>
+        </div>
+      </div>
+      <div id="adminGymsWrap"></div>
 
       <div class="section-label">Sponsor / pubblicità in app</div>
       <div class="search-wrap" style="padding-top:0;">
@@ -933,6 +984,19 @@
   </nav>
 
   <div class="toast" id="toast"></div>
+
+  <div class="app-footer">
+    Sweat è un progetto di Michele De Rosa (persona fisica) · <a href="mailto:michele1198@live.it">michele1198@live.it</a><br>
+    <a href="termini.html">Termini di Servizio</a> · <a href="privacy.html">Privacy Policy</a> · <a href="cookie.html">Cookie Policy</a>
+  </div>
+
+  <div class="cookie-banner hidden" id="cookieBanner" role="dialog" aria-label="Preferenze cookie">
+    <p>Usiamo solo cookie tecnici necessari al funzionamento di Sweat (es. restare collegato). Nessun cookie pubblicitario o di profilazione. <a href="cookie.html" target="_blank">Scopri di più</a>.</p>
+    <div class="cookie-banner-actions">
+      <button class="cookie-reject" onclick="handleCookieChoice('rejected')">Rifiuta</button>
+      <button class="cookie-accept" onclick="handleCookieChoice('accepted')">Accetta</button>
+    </div>
+  </div>
 </div>
 
 <script src="app-core.js"></script>
@@ -948,6 +1012,9 @@
 <script src="app-progress.js"></script>
 <script src="app-admin-charts.js"></script>
 <script src="coach-ai.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="app-gym.js"></script>
 <script src="app-push.js"></script>
+<script src="app-a11y-privacy.js"></script>
 </body>
 </html>

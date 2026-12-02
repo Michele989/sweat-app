@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cookie Policy — Sweat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#070806; --panel:#131511; --panel-2:#1B1F19; --hairline:rgba(255,255,255,0.09);
+    --signal:#57E13B; --paper:#F5F6F1; --fog:#98A296; --fog-dim:#818C7E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0; background:#000;}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; color:var(--paper);
+    display:flex; justify-content:center; -webkit-font-smoothing:antialiased;
+  }
+  .shell{width:100%; max-width:720px; min-height:100%; background:var(--ink); padding:40px 28px 80px;}
+  a.back{display:inline-flex; align-items:center; gap:8px; color:var(--signal); font-size:14px; font-weight:600; text-decoration:none; margin-bottom:28px;}
+  h1{font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:800; margin:0 0 6px;}
+  .updated{font-size:13px; color:var(--fog-dim); margin:0 0 32px;}
+  h2{font-family:'Barlow Condensed',sans-serif; font-size:21px; font-weight:700; margin:34px 0 12px; color:var(--signal);}
+  p{font-size:15px; line-height:1.65; color:#DCE0D8; margin:0 0 14px;}
+  ul{margin:0 0 14px; padding-left:20px;}
+  li{font-size:15px; line-height:1.65; color:#DCE0D8; margin-bottom:10px;}
+  table{width:100%; border-collapse:collapse; margin:0 0 20px; font-size:13.5px;}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--hairline); vertical-align:top;}
+  th{color:var(--signal); font-weight:700;}
+  td{color:#DCE0D8;}
+  .intro{background:var(--panel); border:1px solid var(--hairline); border-radius:16px; padding:18px 20px; margin-bottom:8px;}
+  .btn-row{display:flex; gap:10px; margin:18px 0 6px;}
+  .btn-row button{flex:1; padding:12px; border-radius:12px; font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; border:1px solid var(--hairline); background:none; color:var(--paper);}
+  .btn-row button.primary{background:var(--signal); color:#06210A; border:none;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <a class="back" href="index.html">&larr; Torna a Sweat</a>
+  <h1>Cookie Policy — Sweat</h1>
+  <p class="updated">Ultimo aggiornamento: 28 novembre 2026</p>
+
+  <div class="intro">
+    <p style="margin:0;">Sweat utilizza solo cookie e tecnologie equivalenti strettamente necessari al funzionamento del Servizio. Non utilizziamo cookie di profilazione, pubblicitari o di tracciamento di terze parti.</p>
+  </div>
+
+  <h2>1. Cosa sono i cookie</h2>
+  <p>I cookie sono piccoli file di testo che un sito o un'app possono salvare sul dispositivo dell'Utente per ricordare informazioni tra una visita e l'altra. Alcune funzionalità equivalenti (es. l'archiviazione locale del browser, "local storage") sono usate da Sweat con le stesse finalità descritte qui sotto.</p>
+
+  <h2>2. Cookie tecnici necessari (sempre attivi)</h2>
+  <p>Questi cookie sono indispensabili per permetterti di accedere e usare l'App in sicurezza. Non richiedono consenso e non possono essere disattivati, perché senza di essi il Servizio non potrebbe funzionare.</p>
+  <table>
+    <tr><th>Nome / tipo</th><th>Fornitore</th><th>Finalità</th><th>Durata</th></tr>
+    <tr><td>Token di sessione (auth)</td><td>Supabase Inc.</td><td>Mantenerti autenticato tra una visita e l'altra</td><td>Fino al logout o scadenza sessione</td></tr>
+    <tr><td>Preferenza lingua</td><td>Sweat (locale)</td><td>Ricordare se preferisci l'App in italiano o inglese</td><td>Persistente, fino a modifica</td></tr>
+    <tr><td>Scelta sui cookie</td><td>Sweat (locale)</td><td>Ricordare se hai accettato o rifiutato questo banner</td><td>Persistente, fino a modifica</td></tr>
+  </table>
+
+  <h2>3. Richieste tecniche non di profilazione</h2>
+  <p>Per mostrare la grafica dell'App, Sweat carica i caratteri tipografici (font) dal servizio Google Fonts. Questo comporta una richiesta tecnica ai server di Google, che può ricevere l'indirizzo IP del dispositivo, ma <b>non installa cookie di tracciamento né viene usata per profilare l'Utente</b>. Se scegli "Rifiuta" nel banner cookie, questa richiesta non viene effettuata e l'App utilizza i caratteri già disponibili sul tuo dispositivo.</p>
+
+  <h2>4. Nessun cookie di profilazione o pubblicitario</h2>
+  <p>Sweat non utilizza cookie per costruire profili pubblicitari, non vende dati a reti pubblicitarie e non integra pixel di tracciamento di terze parti (es. Facebook Pixel, Google Analytics o simili).</p>
+
+  <h2>5. Come gestire la tua scelta</h2>
+  <p>Puoi accettare o rifiutare i cookie non essenziali dal banner mostrato al primo accesso, oppure modificare la tua scelta in qualsiasi momento da qui sotto. Puoi inoltre cancellare i cookie già salvati dalle impostazioni del tuo browser.</p>
+  <div class="btn-row">
+    <button class="primary" onclick="window.sweatSetCookieConsent && window.sweatSetCookieConsent('accepted'); location.reload();">Accetta tutti</button>
+    <button onclick="window.sweatSetCookieConsent && window.sweatSetCookieConsent('rejected'); location.reload();">Solo necessari</button>
+  </div>
+
+  <h2>6. Contatti</h2>
+  <p>Per qualsiasi domanda su questa Cookie Policy: <a href="mailto:michele1198@live.it" style="color:var(--signal);">michele1198@live.it</a>. Vedi anche la nostra <a href="privacy.html" style="color:var(--signal);">Privacy Policy</a>.</p>
+</div>
+<script>
+  window.sweatSetCookieConsent = function(value){
+    try { localStorage.setItem("sweatCookieConsent", value); } catch(e){}
+  };
+</script>
+</body>
+</html>

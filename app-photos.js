@@ -128,6 +128,8 @@ function setAvatarContent(el, name, url){
 function buildPostPhotoBlock(post){
   const urls = Array.isArray(post.photo_urls) ? post.photo_urls.filter(Boolean) : [];
   if(urls.length === 0) return null;
+  const authorName = (post && post.author_name) ? post.author_name : null;
+  const altBase = authorName ? ("Foto allenamento di " + authorName) : "Foto allenamento";
 
   const likeFn = function(){
     const art = wrapper.closest ? wrapper.closest(".post") : null;
@@ -142,7 +144,7 @@ function buildPostPhotoBlock(post){
     wrapper = document.createElement("div");
     wrapper.className = "post-photo";
     const img = document.createElement("img");
-    img.src = urls[0]; img.loading = "lazy"; img.alt = "";
+    img.src = urls[0]; img.loading = "lazy"; img.alt = altBase;
     wrapper.appendChild(img);
     attachDoubleTapLike(wrapper, likeFn);
   } else {
@@ -152,7 +154,7 @@ function buildPostPhotoBlock(post){
     const dots = document.createElement("div"); dots.className = "carousel-dots";
     urls.forEach(function(u, i){
       const slide = document.createElement("div"); slide.className = "carousel-slide";
-      const img = document.createElement("img"); img.src = u; img.loading = "lazy"; img.alt = "";
+      const img = document.createElement("img"); img.src = u; img.loading = "lazy"; img.alt = altBase + " (" + (i+1) + "/" + urls.length + ")";
       slide.appendChild(img);
       track.appendChild(slide);
       const dot = document.createElement("div"); dot.className = "cdot" + (i === 0 ? " on" : "");

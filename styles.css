@@ -16,7 +16,7 @@
     --alert:#FF3B3B;
     --paper:#F5F6F1;
     --fog:#98A296;
-    --fog-dim:#565F53;
+    --fog-dim:#818C7E;
     --shadow-card:0 10px 26px rgba(0,0,0,0.4);
     --radius-lg:18px;
   }
@@ -533,3 +533,130 @@
   .tab.fab{background:var(--signal); border-radius:14px; width:46px; height:46px; align-items:center; justify-content:center; margin-top:-14px; box-shadow:0 4px 14px rgba(87,225,59,0.35);}
   .tab.fab svg{color:#06210A; width:22px; height:22px;}
   .tab.fab span{display:none;}
+
+  /* ================= ACCESSIBILITÀ: focus da tastiera ================= */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
+  select:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* ================= BANNER COOKIE ================= */
+  .cookie-banner{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%);
+    width:100%; max-width:440px; z-index:60;
+    background:var(--panel); border-top:1px solid var(--hairline);
+    padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -10px 30px rgba(0,0,0,0.45);
+  }
+  .cookie-banner.hidden{display:none;}
+  .cookie-banner p{font-size:13px; line-height:1.55; color:#DCE0D8; margin:0 0 12px;}
+  .cookie-banner a{color:var(--signal);}
+  .cookie-banner-actions{display:flex; gap:10px;}
+  .cookie-banner-actions button{flex:1; padding:11px; border-radius:12px; font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; border:1px solid var(--hairline);}
+  .cookie-accept{background:var(--signal); color:#06210A; border:none !important;}
+  .cookie-reject{background:none; color:var(--paper);}
+
+  /* ================= FOOTER IDENTIFICATIVO ================= */
+  .app-footer{font-size:11.5px; color:var(--fog-dim); text-align:center; line-height:1.6; padding:18px 20px 90px;}
+  .app-footer a{color:var(--fog-dim); text-decoration:underline;}
+
+  /* ================= PALESTRE PARTNER (Greengym ecc.) ================= */
+  :root{ --gym-accent:#8CFF1A; --gym-accent-dim:rgba(140,255,26,0.14); }
+  #gymScreenBody, #gymDashBody{padding:10px 20px 100px;}
+  .gym-auth-status{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; min-height:0;}
+  .gym-auth-logo{width:26px; height:26px; border-radius:50%; object-fit:cover;}
+  .gym-auth-ok{color:var(--gym-accent); font-weight:600;}
+  .gym-auth-bad{color:#FF8B7A; font-weight:600;}
+
+  .gym-card-wrap{margin-bottom:26px;}
+  .gym-head{display:flex; align-items:center; gap:14px; margin-bottom:14px;}
+  .gym-logo{width:56px; height:56px; border-radius:50%; object-fit:cover; flex-shrink:0; background:#0C1013;}
+  .gym-logo.small{width:44px; height:44px;}
+  .gym-head-text{flex:1; min-width:0;}
+  .gym-name{font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:800; line-height:1.1;}
+  .gym-desc{font-size:12.5px; color:var(--fog); margin-top:2px;}
+  .gym-member-card{background:linear-gradient(160deg,#16190F 0%,#0E1209 100%); border:1px solid var(--gym-accent-dim); border-radius:22px; padding:20px; box-shadow:var(--shadow-card);}
+  .gym-member-card.gym-state-attivo{border-color:rgba(140,255,26,0.45);}
+  .gym-member-card.gym-state-scaduto, .gym-member-card.gym-state-sospeso{border-color:rgba(255,139,122,0.4);}
+  .gym-card-top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;}
+  .gym-plan{font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700;}
+  .gym-pill{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:999px; white-space:nowrap; background:rgba(255,255,255,0.08); color:var(--paper);}
+  .gym-pill-attivo{background:var(--gym-accent); color:#0A1202;}
+  .gym-pill-scaduto, .gym-pill-sospeso{background:rgba(255,139,122,0.18); color:#FFA597;}
+  .gym-pill-in_attesa{background:rgba(255,200,70,0.16); color:#FFD36B;}
+  .gym-dates{display:flex; gap:10px; margin-bottom:12px;}
+  .gym-date-box{flex:1; background:rgba(255,255,255,0.05); border-radius:12px; padding:10px 12px;}
+  .gym-date-box span{display:block; font-size:11px; color:var(--fog);}
+  .gym-date-box b{font-size:15px;}
+  .gym-daysleft{font-size:13px; color:var(--fog); margin-bottom:14px;}
+  .gym-daysleft.warn{color:#FFD36B;}
+  .gym-qr-box{background:#fff; border-radius:18px; padding:16px 16px 12px; text-align:center; color:#111;}
+  .gym-qr{width:100%; max-width:230px; margin:0 auto;}
+  .gym-qr svg{display:block; width:100%; height:auto;}
+  .gym-qr-code{font-family:ui-monospace,Menlo,monospace; font-size:15px; font-weight:700; letter-spacing:1.5px; margin-top:8px; color:#111;}
+  .gym-qr-hint{font-size:11.5px; color:#555; margin-top:4px;}
+  .gym-qr-fallback{font-family:ui-monospace,Menlo,monospace; font-size:18px; padding:30px 0; color:#111;}
+
+  .gym-prize-box{margin-top:16px;}
+  .gym-prize{background:var(--panel); border:1px solid var(--gym-accent-dim); border-radius:18px; padding:16px;}
+  .gym-prize-label{font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; color:var(--gym-accent); margin-bottom:6px;}
+  .gym-prize-desc{font-size:13.5px; color:#D5DAD0; margin:0 0 12px; line-height:1.5;}
+  .gym-prize-meta{font-size:11.5px; color:var(--fog); margin-top:10px;}
+  .gym-countdown{display:flex; gap:8px;}
+  .gym-cd-cell{flex:1; background:rgba(255,255,255,0.06); border-radius:12px; padding:10px 4px; text-align:center;}
+  .gym-cd-cell b{display:block; font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;}
+  .gym-cd-cell span{font-size:10.5px; color:var(--fog);}
+  .gym-countdown.mini{gap:5px; margin-top:4px;}
+  .gym-countdown.mini .gym-cd-cell{padding:4px 2px; border-radius:8px;}
+  .gym-countdown.mini .gym-cd-cell b{font-size:17px;}
+  .gym-countdown.mini .gym-cd-cell span{font-size:9px;}
+  .gym-winner{font-size:14px; font-weight:600; padding:12px 14px; background:rgba(255,255,255,0.06); border-radius:12px;}
+  .gym-winner.me{background:var(--gym-accent); color:#0A1202;}
+  .gym-leave-btn{margin-top:14px; background:none; border:none; color:var(--fog-dim); font-size:12px; text-decoration:underline; cursor:pointer; font-family:inherit; padding:4px 0;}
+  .gym-empty{background:var(--panel); border:1px dashed var(--hairline); border-radius:18px; padding:22px 18px; margin-bottom:18px;}
+  .gym-empty-title{font-weight:700; margin-bottom:6px;}
+  .gym-empty-sub{font-size:13px; color:var(--fog); line-height:1.5; margin:0;}
+  .gym-join-row{display:flex; gap:8px; align-items:center;}
+  .gym-join-row input{flex:1; min-width:0;}
+
+  .gym-feed-card{display:flex; align-items:center; gap:12px; margin:12px 20px 4px; padding:12px 14px; background:linear-gradient(160deg,#16190F,#0E1209); border:1px solid rgba(140,255,26,0.35); border-radius:16px; cursor:pointer;}
+  .gym-feed-logo{width:42px; height:42px; border-radius:50%; object-fit:cover; flex-shrink:0;}
+  .gym-feed-text{flex:1; min-width:0;}
+  .gym-feed-title{font-size:13px; font-weight:700; color:var(--gym-accent);}
+  .gym-feed-sub{font-size:12.5px; color:#D5DAD0; margin-top:2px;}
+
+  .gym-select{width:100%; margin-bottom:14px; padding:12px; border-radius:12px; background:var(--panel); color:var(--paper); border:1px solid var(--hairline); font-family:inherit; font-size:14px;}
+  .gym-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:6px;}
+  .gym-stats .stat-box{padding:12px 4px;}
+  .gym-stats .stat-box b{font-size:22px;}
+  .gym-stats .stat-box span{font-size:10px; line-height:1.25; display:block;}
+  .gym-scan-btn{width:100%; margin-top:10px; padding:11px; border-radius:12px; border:1px solid var(--hairline); background:var(--panel-2); color:var(--paper); font-family:inherit; font-size:13.5px; font-weight:600; cursor:pointer;}
+  .gym-verify-box{margin-top:12px; padding:14px; border-radius:14px;}
+  .gym-verify-box.ok{background:rgba(140,255,26,0.14); border:1px solid rgba(140,255,26,0.5);}
+  .gym-verify-box.ko{background:rgba(255,139,122,0.12); border:1px solid rgba(255,139,122,0.45);}
+  .gym-verify-title{font-weight:800; font-size:16px;}
+  .gym-verify-sub{font-size:13px; color:#D5DAD0; margin-top:4px;}
+  .gym-search{width:100%; margin-bottom:10px; padding:12px 14px; border-radius:12px; background:var(--panel); color:var(--paper); border:1px solid var(--hairline); font-family:inherit; font-size:14px;}
+  .gym-member-row{background:var(--panel); border:1px solid var(--hairline); border-radius:14px; margin-bottom:8px; overflow:hidden;}
+  .gym-member-head{display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer;}
+  .gym-member-info{flex:1; min-width:0;}
+  .gym-member-name{font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .gym-member-sub{font-size:12px; color:var(--fog);}
+  .gym-member-editor{padding:4px 14px 14px; border-top:1px solid var(--hairline);}
+  .gym-member-code{font-family:ui-monospace,Menlo,monospace; font-size:12px; color:var(--fog); margin:10px 0;}
+  .gym-quick{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .gym-quick-btn{background:var(--gym-accent-dim); color:var(--gym-accent); border:1px solid rgba(140,255,26,0.3); border-radius:999px; padding:7px 12px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;}
+
+  .gym-scan-overlay{position:fixed; inset:0; background:#000; z-index:100; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px;}
+  .gym-scan-video{width:100%; max-width:440px; max-height:70vh; object-fit:cover; border-radius:16px;}
+  .gym-scan-hint{color:#fff; font-size:14px;}
+  .gym-scan-close{padding:12px 26px; border-radius:12px; border:none; background:#fff; color:#000; font-weight:700; font-family:inherit; cursor:pointer;}
+
+  .gym-admin-card{margin:0 20px 16px;}
+  .gym-admin-card .gym-head{margin-bottom:10px;}
+  .gym-admin-sub{font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:16px; margin:18px 0 8px; color:var(--gym-accent);}
+  .gym-staff-list{margin-bottom:10px;}
+  .gym-staff-row{display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; padding:6px 0; border-bottom:1px solid var(--hairline);}
+  .gym-prize-editor{margin-top:4px;}

@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sweatGrad" x1="20" y1="10" x2="80" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7CF0A8"/>
+      <stop offset="55%" stop-color="#3FCB7E"/>
+      <stop offset="100%" stop-color="#1B9A56"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sweatGrad)" d="M50 9
+    C50 9 23 46 23 66
+    C23 83.6 35 92.5 50 92.5
+    C65 92.5 77 83.6 77 66
+    C77 46 50 9 50 9 Z"/>
+  <path d="M28 63 L41 63 L47.5 46 L57 82 L64.5 63 L73 63"
+        fill="none" stroke="#0B130D" stroke-width="5.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

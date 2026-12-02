@@ -59,15 +59,60 @@ async function enablePushNotifications(){
     }, { onConflict: "user_id,endpoint" });
 
     toast("Notifiche push attivate!");
-    const btn = document.getElementById("pushEnableBtn");
-    if(btn){ btn.textContent = "Notifiche push attive ✓"; btn.disabled = true; }
+    setPushButtonState(true);
   } catch(e){
     toast("Attivazione non riuscita, riprova");
   }
 }
 
+// Disattiva le notifiche push: annulla l'iscrizione nel browser e cancella la
+// riga corrispondente su Supabase, così il server smette di inviarci notifiche.
+async function disablePushNotifications(){
+  if(!currentUser || !supabaseClient) return;
+  try {
+    const reg = await registerServiceWorker();
+    const sub = reg && await reg.pushManager.getSubscription();
+    if(sub){
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe().catch(function(){});
+      await supabaseClient.from("push_subscriptions").delete().eq("user_id", currentUser.id).eq("endpoint", endpoint);
+    }
+    toast("Notifiche push disattivate");
+    setPushButtonState(false);
+  } catch(e){
+    toast("Disattivazione non riuscita, riprova");
+  }
+}
+
+function setPushButtonState(active){
+  const btn = document.getElementById("pushEnableBtn");
+  if(!btn) return;
+  if(active){
+    btn.textContent = "Disattiva notifiche push";
+    btn.onclick = disablePushNotifications;
+  } else {
+    btn.textContent = "Attiva notifiche push";
+    btn.onclick = enablePushNotifications;
+  }
+}
+
+// All'avvio controlliamo se c'è già un'iscrizione attiva (es. riaperta su
+// un altro dispositivo o sessione precedente) per mostrare subito lo stato
+// corretto del pulsante, invece di segnarlo sempre come "da attivare".
+async function refreshPushButtonState(){
+  if(!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && await reg.pushManager.getSubscription();
+    setPushButtonState(!!sub);
+  } catch(e){ /* niente da fare, resta lo stato di default */ }
+}
+
 // Registra il service worker da subito (silenzioso, non chiede ancora il permesso:
 // quello parte solo quando l'utente preme il bottone, come richiesto dai browser)
 if(typeof window !== "undefined"){
-  window.addEventListener("load", function(){ registerServiceWorker(); });
+  window.addEventListener("load", function(){
+    registerServiceWorker();
+    refreshPushButtonState();
+  });
 }

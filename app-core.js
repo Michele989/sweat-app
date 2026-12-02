@@ -1,5 +1,5 @@
 
-  const titles = {gruppi:"Gruppi", esplora:"Marketplace", crea:"Nuovo allenamento", profilo:"Profilo", ai:"Coach AI", messaggi:"Messaggi", chat:"Messaggio", altroprofilo:"Profilo", admin:"Pannello Admin", aipro:"Coach AI Pro", commenti:"Commenti", ricerca:"Cerca", gruppochat:"Chat di gruppo", scopri:"Scopri", progresso:"Aggiornamento di progresso", impostazioni:"Impostazioni", salvati:"Post salvati", archivio:"Archivio allenamenti", scheda:"La mia scheda", dieta:"Alimentazione"};
+  const titles = {gruppi:"Gruppi", esplora:"Marketplace", crea:"Nuovo allenamento", profilo:"Profilo", ai:"Coach AI", messaggi:"Messaggi", chat:"Messaggio", altroprofilo:"Profilo", admin:"Pannello Admin", aipro:"Coach AI Pro", commenti:"Commenti", ricerca:"Cerca", gruppochat:"Chat di gruppo", scopri:"Scopri", progresso:"Aggiornamento di progresso", impostazioni:"Impostazioni", salvati:"Post salvati", archivio:"Archivio allenamenti", scheda:"La mia scheda", dieta:"Alimentazione", palestra:"La mia palestra", gymdash:"Dashboard palestra"};
 
   function setVerifiedBadge(nameEl, verified){
     if(!nameEl) return;
@@ -46,7 +46,7 @@
       topbar.classList.add('hidden'); tabbar.classList.add('hidden'); mainArea.classList.add('no-nav');
     } else {
       topbar.classList.remove('hidden'); mainArea.classList.remove('no-nav');
-      if(name==='chat' || name==='commenti' || name==='gruppochat' || name==='progresso' || name==='impostazioni' || name==='salvati' || name==='archivio' || name==='scheda' || name==='dieta'){ tabbar.classList.add('hidden'); } else { tabbar.classList.remove('hidden'); }
+      if(name==='chat' || name==='commenti' || name==='gruppochat' || name==='progresso' || name==='impostazioni' || name==='salvati' || name==='archivio' || name==='scheda' || name==='dieta' || name==='palestra' || name==='gymdash'){ tabbar.classList.add('hidden'); } else { tabbar.classList.remove('hidden'); }
       document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
       const btn = document.querySelector('.tab[data-tab="'+name+'"]');
       if(btn) btn.classList.add('active');
@@ -58,6 +58,7 @@
         topbar.innerHTML = `<div class="wordmark brand-wordmark" onclick="go('home')">${LOGO_MARK_SVG}<span class="wm-text">SWEAT</span></div><div class="head-actions"><div class="icon-btn has-dot" id="notifBellBtn" onclick="toggleNotif(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>${searchIcon}${addIcon}${dmIcon}${shareIcon}<div class="notif-panel" id="notifPanel"></div></div>`;
         renderNotifPanel();
         loadFeedSponsor();
+        if(typeof loadFeedGymCard === 'function') loadFeedGymCard();
         checkWeeklyRecap();
         loadStories();
       } else {
@@ -66,7 +67,7 @@
         if(name==='gruppochat' && currentGroupChat) customTitle = currentGroupChat.name;
         if(name==='altroprofilo' && currentOtherProfile) customTitle = currentOtherProfile.name;
         const settingsIcon = `<div class="icon-btn" onclick="go('impostazioni')" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 0 1-4 0v-.09A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 0 1 0-4h.09A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.04-1.56V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.04z"/></svg></div>`;
-        if(name==='chat' || name==='commenti' || name==='gruppochat' || name==='progresso' || name==='impostazioni' || name==='salvati' || name==='archivio' || name==='scheda' || name==='dieta'){
+        if(name==='chat' || name==='commenti' || name==='gruppochat' || name==='progresso' || name==='impostazioni' || name==='salvati' || name==='archivio' || name==='scheda' || name==='dieta' || name==='palestra' || name==='gymdash'){
           const backBtn = `<button class="icon-btn" onclick="goBack()" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>`;
           topbar.innerHTML = `<div style="display:flex;align-items:center;gap:10px;">${backBtn}<div class="screen-title">${customTitle}</div></div><div class="head-actions">${shareIcon}</div>`;
         } else if(name==='profilo'){
@@ -90,6 +91,8 @@
     if(name==='progresso' && typeof loadProgressUpdates === 'function') loadProgressUpdates();
     if(name==='scheda' && typeof loadTrainingPlan === 'function') loadTrainingPlan();
     if(name==='dieta' && typeof loadDietPlan === 'function') loadDietPlan();
+    if(name==='palestra' && typeof loadMyGymScreen === 'function') loadMyGymScreen();
+    if(name==='gymdash' && typeof loadGymDashboard === 'function') loadGymDashboard();
     mainArea.scrollTo(0,0);
   }
 
@@ -182,6 +185,7 @@
 
   let signupAccountType = "persona";
   let pendingReferralCode = null;
+  let pendingGymCode = null;
   let currentChatPartner = null;
   let currentOtherProfile = null;
 
@@ -189,6 +193,7 @@
     try {
       const params = new URLSearchParams(window.location.search);
       if(params.get("ref")) pendingReferralCode = params.get("ref");
+      if(params.get("gym")) pendingGymCode = params.get("gym");
     } catch(e){}
 
     if(!supabaseClient){
@@ -213,6 +218,8 @@
       const { data } = await supabaseClient.auth.getSession();
       if(data && data.session){
         await onAuthed(data.session.user);
+      } else if(pendingGymCode){
+        switchAuthTab("register");
       }
     } catch(e){}
 
@@ -227,6 +234,12 @@
     document.getElementById("authTypeRow").style.display = mode==="register" ? "block" : "none";
     document.getElementById("forgotRow").style.display = mode==="register" ? "none" : "block";
     document.getElementById("consentRow").style.display = mode==="register" ? "block" : "none";
+    const gymRow = document.getElementById("authGymRow");
+    if(gymRow){
+      gymRow.style.display = mode==="register" ? "block" : "none";
+      const gymIn = document.getElementById("authGymCode");
+      if(mode==="register" && pendingGymCode && gymIn && !gymIn.value){ gymIn.value = pendingGymCode; if(typeof onGymCodeInput === "function") onGymCodeInput(); }
+    }
     document.getElementById("authSubmitBtn").textContent = mode==="register" ? "Crea account" : "Accedi";
     document.getElementById("authError").classList.remove("show");
   }
@@ -280,14 +293,30 @@
       return;
     }
 
+    let gymCode = "";
+    if(authMode === "register"){
+      const gymInput = document.getElementById("authGymCode");
+      gymCode = gymInput ? gymInput.value.trim() : "";
+      if(gymCode && typeof validateGymCodeForSignup === "function"){
+        const okCode = await validateGymCodeForSignup(gymCode);
+        if(!okCode){
+          errBox.textContent = "Il codice palestra non è valido: controllalo oppure lascia il campo vuoto.";
+          errBox.classList.add("show");
+          return;
+        }
+      }
+    }
+
     const btn = document.getElementById("authSubmitBtn");
     btn.disabled = true;
     try {
       if(authMode === "register"){
+        const signupMeta = { full_name: name || email.split("@")[0], account_type: signupAccountType };
+        if(gymCode) signupMeta.gym_code = gymCode;
         const { data, error } = await supabaseClient.auth.signUp({
           email: email,
           password: password,
-          options: { data: { full_name: name || email.split("@")[0], account_type: signupAccountType } }
+          options: { data: signupMeta }
         });
         if(error) throw error;
         if(data.session){
@@ -396,6 +425,7 @@
         }
 
         loadWeeklyChallenge();
+        if(typeof initGymFeatures === 'function') initGymFeatures();
         refreshProCards();
         loadMyPostsGrid();
         loadAchievementsAndPRs();
@@ -1596,6 +1626,7 @@
       loadAdminSponsors();
       loadAdminSuggestions();
       loadAdminCharts();
+      if(typeof loadAdminGyms === 'function') loadAdminGyms();
     } catch(e){}
   }
 

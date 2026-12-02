@@ -1,5 +1,110 @@
 # Sweat — guida passo-passo per metterla online (gratis)
 
+## AGGIORNAMENTO — Palestre partner, tessera QR e premio (dicembre 2026, blocco 8)
+
+**Cosa c'è:** registrazione con codice palestra (es. GREENGYM, anche via link `?gym=greengym`), logo Greengym, tessera con abbonamento e QR d'ingresso, dashboard per i gestori (iscritti, rinnovi, verifica tessera, ingressi), countdown con premio estratto a sorte alla scadenza, pannello "Palestre e premi" solo per l'admin.
+
+**Da fare (una volta):**
+1. Supabase → SQL Editor → incolla ed esegui `schema-v13.sql` (poi sei a posto; `schema-completo.sql` lo contiene già).
+2. App → Profilo → Pannello Admin → **Palestre e premi**: cambia il codice (quello iniziale GREENGYM è indovinabile), aggiungi i gestori per email, modifica titolo/descrizione/data del premio.
+3. Il countdown parte impostato al 30/12/2026 ore 00:00 (ora italiana): modificabile dal pannello.
+
+**Note:** l'estrazione avviene alla prima apertura dell'app dopo la scadenza (nessun cron); c'è anche "Estrai ora". Il QR è il codice tessera; la scansione con fotocamera funziona solo sui browser che supportano BarcodeDetector, altrimenti si digita il codice. Nuovi file: `schema-v13.sql`, `app-gym.js`, `assets/qrcode.js` (MIT), `assets/greengym-logo.png`.
+
+## AGGIORNAMENTO — conformità legale e accessibilità (novembre 2026, blocco 7)
+
+Checklist di base "da non beccarsi una causa": cosa c'era già, cosa è stato aggiunto.
+
+### Nuovo file
+- `cookie.html` — Cookie Policy, con elenco dei cookie/tecnologie usate e pulsanti "Accetta tutti" / "Solo necessari"
+- `app-a11y-privacy.js` — banner cookie (mostrato al primo accesso, con "Rifiuta" che blocca davvero il caricamento di Google Fonts) + enhancer automatico che rende ogni elemento cliccabile (`[onclick]`) raggiungibile con Tab e attivabile con Invio/Spazio, anche quando viene creato dinamicamente (feed, chat, commenti...)
+
+### File modificati
+- `termini.html` — aggiunta la sezione "Diritto di recesso" (14 giorni, artt. 52-59 Codice del Consumo) per l'abbonamento Coach AI Pro
+- `privacy.html` — aggiunto Stripe tra i sub-responsabili del trattamento (pagamenti); link alla Cookie Policy
+- `styles.css` / `privacy.html` / `termini.html` — il colore `--fog-dim`, usato per date e testi secondari, non superava il contrasto minimo WCAG AA su sfondo scuro (2.97:1, contro i 4.5:1 richiesti): aggiornato a un tono più chiaro che passa il test mantenendo la stessa palette
+- `styles.css` — aggiunto uno stile `:focus-visible` globale, così chi naviga da tastiera vede sempre dove si trova
+- `app-photos.js` — le foto dei post avevano `alt=""` (vuoto): ora includono una descrizione (es. "Foto allenamento di Marco (2/3)") per chi usa uno screen reader
+- `app-push.js` — prima non c'era modo di disattivare le notifiche push una volta attivate: ora il pulsante diventa "Disattiva notifiche push" e annulla davvero l'iscrizione (browser + database)
+- `index.html` — aggiunto un footer con il titolare del Servizio e i link a Termini/Privacy/Cookie; aggiunto il banner cookie
+
+### Punti della checklist già coperti prima di questo aggiornamento (nessuna modifica necessaria)
+- Privacy policy, termini e condizioni, consenso età minima: già presenti (`privacy.html`, `termini.html`)
+- Consensi (checkbox Termini/Privacy in registrazione): non arrivano mai pre-spuntati
+- Costi: il prezzo di Coach AI Pro (4,99€/mese) è mostrato per esteso prima del checkout; la commissione marketplace (3%) è dichiarata nei Termini
+- Recensioni finte / promesse senza prove: l'app non ha una funzione di recensioni né claim tipo "risultati garantiti"
+- Cancellazione dei dati: `api/delete-account.js` cancella definitivamente l'account e, per cascata, tutti i dati collegati — già raggiungibile dal Profilo ("Zona pericolosa")
+
+### Licenze font e icone
+- I caratteri tipografici (Inter, Barlow Condensed, Space Grotesk) vengono da Google Fonts e sono distribuiti con licenza **SIL Open Font License 1.1**, libera anche per uso commerciale, senza obbligo di attribuzione visibile nell'app.
+- Le icone sono SVG disegnate internamente (funzione `svgIcon` in `app-core.js`) in stile "line icon" (tratto singolo, `viewBox 0 0 24 24`), ispirate nello stile a set open-source come Feather Icons (licenza MIT): non sono file copiati da quei pacchetti, ma segnaliamo l'ispirazione per trasparenza.
+
+## AGGIORNAMENTO — scheda allenamento editabile, progressione pesi automatica, piano alimentare + diario pasti, importazione da PDF, mappa attività con intensità reale, consiglio IA settimanale (ottobre 2026, blocco 6)
+
+Risponde al "non trovo dove inserire la scheda, l'alimentazione, voglio importare un PDF, voglio consigli periodici".
+
+### Nuovo file
+- `schema-v12.sql` — scheda di allenamento editabile (`training_plans`), piano alimentare editabile (`diet_plans`), diario pasti (`meal_logs`)
+- `api/parse-plan-pdf.js` — legge un PDF (scheda o piano alimentare) e lo trasforma in un piano modificabile dentro l'app
+- `api/weekly-coach-review.js` — lavoro automatico settimanale (Vercel Cron) che guarda i tuoi progressi e manda un consiglio come notifica
+- `app-training-plan.js` — "La mia scheda": piano settimanale editabile + progressione pesi reale
+- `app-diet-plan.js` — "Alimentazione": piano editabile + diario pasti giornaliero
+
+### File modificati
+`index.html`, `app-core.js`, `coach-ai.js`, `styles.css`, `package.json` (aggiunta dipendenza `pdf-parse`), `vercel.json` (nuovo cron settimanale), `schema-completo.sql` (aggiornato con la parte 12)
+
+### Cosa c'è di nuovo per chi usa l'app
+- **"La mia scheda"** (nuovo bottone nel Profilo, sotto i tuoi allenamenti): un piano settimanale (lun-dom) che modifichi liberamente — titolo giornata + esercizi con serie/ripetizioni/kg — e resta salvato finché non lo cambi tu
+- **Progressione pesi automatica**: ogni volta che pubblichi un allenamento in Palestra con gli esercizi (kg compresi), quei dati finiscono da soli nello storico. In fondo a "La mia scheda" vedi, per ogni esercizio, da quanto a quanto sei salito
+- **Importa da PDF**: sia in "La mia scheda" che in "Alimentazione" puoi caricare un PDF (es. la scheda del tuo personal trainer, o il piano del tuo nutrizionista) e l'IA lo legge e lo trasforma in un piano già pronto dentro l'app, che poi puoi modificare liberamente
+- **"Alimentazione"** (nuovo bottone nel Profilo): piano alimentare settimanale editabile + un diario pasti dove segni cosa mangi ogni giorno (colazione/pranzo/cena/spuntino), con storico consultabile e cancellabile voce per voce
+- **Coach AI → "Usa come base"**: quando generi una scheda o un piano alimentare col Coach AI, un bottone copia direttamente il risultato dentro "La mia scheda"/"Alimentazione" così parti da lì invece di scaricare solo un .txt
+- **Mappa attività con intensità reale**: "Ultime 18 settimane" nel Profilo ora colora i giorni in base a QUANTO ti sei allenato, non solo SE ti sei allenato — combina sforzo percepito e volume/durata
+- **Consiglio settimanale dell'IA**: una volta a settimana ricevi una notifica con un consiglio breve basato sui tuoi dati reali (allenamenti, pesi, pasti segnati); se non hai dati sufficienti quella settimana, non ricevi nulla invece di un consiglio generico
+
+### PASSO 1 — Database
+Esegui `schema-v12.sql` su Supabase (SQL Editor → Run), oppure di nuovo tutto `schema-completo.sql` (ora lo include): sicuro da rieseguire, non cancella nulla.
+
+### PASSO 2 — Carica questi file su GitHub
+Sovrascrivi: `index.html`, `app-core.js`, `coach-ai.js`, `styles.css`, `package.json`, `vercel.json`. Aggiungi: `app-training-plan.js`, `app-diet-plan.js`, `api/parse-plan-pdf.js`, `api/weekly-coach-review.js`, `schema-v12.sql`.
+
+### PASSO 3 — Variabili già configurate, nessuna nuova
+Il consiglio settimanale e l'importazione da PDF usano le stesse `ANTHROPIC_API_KEY` / `SUPABASE_SERVICE_ROLE_KEY` / `CRON_SECRET` che hai già impostato su Vercel per le altre funzioni IA e per il cron esistente — non devi aggiungere nulla di nuovo, basta che il file `vercel.json` aggiornato venga rilevato da Vercel al prossimo deploy (succede in automatico).
+
+### Limiti onesti su questo blocco
+- Il consiglio settimanale dell'IA non è un vero personal trainer o nutrizionista, e lo dice sempre esplicitamente nel testo
+- L'importazione da PDF funziona meglio con PDF testuali (non foto scansionate a bassa qualità): se il PDF è una scansione illeggibile, l'importazione può restituire campi vuoti da compilare a mano
+- La progressione pesi si basa solo sugli esercizi inseriti con il relativo peso in kg quando pubblichi in Palestra (o inseriti a mano in Coach AI Pro): se non indichi mai il peso, non c'è nulla da mostrare
+
+## AGGIORNAMENTO — riordino profilo, pannello Impostazioni, menu post con pulsanti veri, post salvati, archivio, mappa attività reale, "sta scrivendo..." e spunte di lettura in chat (ottobre 2026, blocco 5)
+
+Blocco di pulizia e rifinitura, per rendere l'app più ordinata e più simile a Instagram nell'uso quotidiano, sopra a tutto quello già costruito nei blocchi precedenti.
+
+### Nuovo file
+- `schema-v11.sql` — archiviazione dei post, tabella dei post salvati
+
+### File modificati
+`index.html`, `app-core.js`, `app-social.js`, `app-explore.js`, `coach-ai.js`, `styles.css`, `schema-completo.sql` (aggiornato con la parte 11)
+
+### Cosa c'è di nuovo per chi usa l'app
+- **Pagina Profilo riordinata**: tolto tutto quello che non è "il tuo profilo" (lingua, notifiche, persone bloccate, suggerimenti, zona pericolosa, dati attività) — resta solo: intestazione, i tuoi allenamenti, sfida della settimana, sfide 1v1, punti/invita un amico, mappa attività, record personali, traguardi
+- **Pannello Impostazioni**: nuova icona ⚙️ in alto a destra sulla pagina Profilo. Ci trovi: post salvati, archivio allenamenti, dati attività (se sei palestra/PT), notifiche, lingua, suggerimenti, persone bloccate, uscita dall'account, e la cancellazione account (zona pericolosa)
+- **Menu dei "3 puntini" sul post**: non è più un messaggio da compilare a mano — ora è un pannello con pulsanti veri (Modifica didascalia / Archivia / Elimina per i tuoi post, Segnala per quelli degli altri)
+- **Post salvati**: il bottone 🔖 sul post ora salva davvero — li ritrovi in Impostazioni → Post salvati
+- **Archivio allenamenti**: dal menu dei 3 puntini puoi archiviare un allenamento (sparisce dal feed e dal tuo profilo senza essere cancellato); lo ritrovi in Impostazioni → Archivio e lo ripristini con un tocco
+- **Mappa attività reale**: "Ultime 18 settimane" sul profilo ora mostra i tuoi allenamenti veri (prima erano colori casuali a ogni apertura della pagina — l'ho tolto)
+- **"Sta scrivendo..." e spunte di lettura**: nella chat singola vedi quando l'altra persona sta scrivendo, e se il tuo messaggio è stato solo inviato (✓) o già letto (✓✓)
+
+### PASSO 1 — Database
+Esegui `schema-v11.sql` su Supabase (SQL Editor → Run). Se preferisci, puoi anche eseguire di nuovo tutto `schema-completo.sql` (ora include anche questa parte): è sicuro farlo anche se hai già tutto il resto, non duplica né cancella nulla.
+
+### PASSO 2 — Carica questi file su GitHub
+Sovrascrivi: `index.html`, `app-core.js`, `app-social.js`, `app-explore.js`, `coach-ai.js`, `styles.css`. Aggiungi: `schema-v11.sql` (lo tieni in root insieme agli altri file schema, serve solo per Supabase, non va in produzione).
+
+### Limiti onesti su questo blocco
+- Lo "sta scrivendo..." e le spunte di lettura funzionano solo nella chat singola, non ancora nella chat di gruppo
+- Il tasto "Esci dall'account" è stato spostato in Impostazioni (prima era in cima al profilo)
+
 ## AGGIORNAMENTO — tutto quello che mancava: video nelle storie, allenamenti completi (scheda/corsa), progressi mensili, Esplora, DM con foto, chat di gruppo vera, condivisione post, cancellazione account, blocco utenti, scroll infinito, tempo reale (ottobre 2026, blocco 4)
 
 Blocco grande, risponde a tutta la lista di "cosa manca" discussa insieme. Non tocca nulla dei blocchi precedenti (foto, storie, nuova identità visiva restano validi), aggiunge solo roba nuova sopra.
